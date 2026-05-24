@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random Quote Machine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #1a1a2e;
+            font-family: Georgia, serif;
+            transition: background 0.8s ease;
+        }
+
+        #app {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        #quote-box {
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 48px 52px;
+            max-width: 640px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        #text {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            color: #222;
+            margin-bottom: 24px;
+            min-height: 80px;
+            transition: opacity 0.4s ease;
+        }
+
+        #author {
+            font-size: 1rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 36px;
+            transition: opacity 0.4s ease;
+        }
+
+        #author::before {
+            content: '— ';
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        #tweet-quote {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1da1f2;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: sans-serif;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        #tweet-quote:hover {
+            background: #0d8bd9;
+        }
+
+        #new-quote {
+            background: #222;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #new-quote:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="quote-box-wrapper" style="display:flex; min-height:100vh; align-items:center; justify-content:center;">
+        <div id="app"></div>
+    </div>
+
+
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+
+    <script>
+        var quotes = [
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+            { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+            { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+            { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+            { text: "Spread love everywhere you go.", author: "Mother Teresa" },
+            { text: "When you reach the end of your rope, tie a knot and hang on.", author: "Franklin D. Roosevelt" },
+            { text: "Don't judge each day by the harvest you reap but by the seeds that you plant.", author: "Robert Louis Stevenson" },
+            { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" },
+            { text: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela" },
+            { text: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln" },
+            { text: "You will face many defeats in life, but never let yourself be defeated.", author: "Maya Angelou" },
+        ];
+
+        var colors = ['#1a1a2e', '#16213e', '#0f3460', '#533483', '#2b2d42', '#1b4332'];
+
+        function getRandom(arr, current) {
+            var next;
+            do { next = arr[Math.floor(Math.random() * arr.length)]; }
+            while (next === current);
+            return next;
+        }
+
+        var e = React.createElement;
+
+        class App extends React.Component {
+            constructor(props) {
+                super(props);
+                var q = quotes[Math.floor(Math.random() * quotes.length)];
+                this.state = { quote: q, color: colors[0] };
+                this.handleNew = this.handleNew.bind(this);
+            }
+
+            handleNew() {
+                var newQuote = getRandom(quotes, this.state.quote);
+                var newColor = getRandom(colors, this.state.color);
+                document.body.style.background = newColor;
+                this.setState({ quote: newQuote, color: newColor });
+            }
+
+            componentDidMount() {
+                document.body.style.background = this.state.color;
+            }
+
+            render() {
+                var q = this.state.quote;
+                var tweetUrl = 'https://twitter.com/intent/tweet?text=' +
+                    encodeURIComponent('"' + q.text + '" — ' + q.author);
+
+                return e('div', { id: 'quote-box' },
+                    e('p', { id: 'text' }, q.text),
+                    e('p', { id: 'author' }, q.author),
+                    e('div', { className: 'buttons' },
+                        e('a', {
+                            id: 'tweet-quote',
+                            href: tweetUrl,
+                            target: '_blank',
+                            rel: 'noreferrer'
+                        }, 'Tweet'),
+                        e('button', { id: 'new-quote', onClick: this.handleNew }, 'New Quote')
+                    )
+                );
+            }
+        }
+
+        ReactDOM.render(e(App, null), document.getElementById('app'));
+    </script>
+</body>
+
+</html>
